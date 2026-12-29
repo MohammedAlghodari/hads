@@ -1,7 +1,7 @@
 # حدس (HADS) — ألعاب الحدس والتركيز
 
 <p align="center">
-  <img src="assets/logo.svg" alt="شعار حدس" width="120">
+  <img src="assets/hads-logo.svg" alt="شعار حدس" width="120">
 </p>
 
 موقع ويب خفيف يضم مجموعة من الألعاب المصغّرة لاختبار الحدس والتركيز، مبني بالكامل باستخدام **HTML وCSS وJavaScript** دون أي مكتبات خارجية.
