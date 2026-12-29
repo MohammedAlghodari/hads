@@ -3,8 +3,8 @@
 <style>
   @media (prefers-color-scheme: dark) {
     path, circle, rect, polygon, line {
-      fill: #FFFFFF !important;
-      stroke: #FFFFFF !important;
+      fill: #000000 !important;
+      stroke: #000000 !important;
     }
   }
 </style>
