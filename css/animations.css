@@ -1,0 +1,329 @@
+/* ==========================================================================
+   animations.css
+   الأنيميشن الخاص بلعبة الوقت: فقاعات (Metaballs) ملساء تتداخل وتتنافر عبر
+   مرشح Goo، ممزوجة بأشكال هندسية حادة (مربعات/مثلثات) بلا مرشح لمزيد من
+   الحيوية والتباين البصري، ثم تتجمد الحركة وتترك مكانها لعبارة/عداد الضغط
+   المستمر، وأخيراً لوحة نتيجة المحاولة الفردية.
+   ========================================================================== */
+
+.blob-stage {
+  position: relative;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.blob-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* فقاعات ملساء (تمر عبر مرشح goo) — العدد والمواضع والحركة عشوائية لكل
+   جولة (يُبنى ديناميكياً في games/time.js عبر buildBlobStage) */
+.blob {
+  fill: var(--accent-color, #ffffff);
+  opacity: 0.92;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-duration: 0.5s;
+}
+
+@keyframes float-a {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(14px, -8px) scale(1.75);
+  }
+  100% {
+    transform: translate(16px, -14px) scale(0.9);
+  }
+}
+
+@keyframes float-b {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(2px, 10px) scale(1.85);
+  }
+  100% {
+    transform: translate(18px, 10px) scale(1.2);
+  }
+}
+
+@keyframes float-c {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4px, 12px) scale(1.1);
+  }
+  100% {
+    transform: translate(10px, -12px) scale(1.95);
+  }
+}
+
+/* حالة التجمد بعد انتهاء المدة العشوائية — الأنيميشن يتوقف ويترك أثراً متوهجاً */
+.blob-stage.frozen .blob,
+.blob-stage.frozen {
+  animation-play-state: paused;
+}
+
+/* حالة الضغط المستمر: توهج أقوى وحركة أنشط تمنح المستخدم إحساساً بأن العد
+   جارٍ فعلياً — الأنيميشن يعمل بنشاط طوال مدة الضغط */
+.blob-stage.pressing .blob-svg {
+  filter: brightness(1.4) saturate(1.1);
+  transition: filter 0.2s ease;
+  animation-play-state: running;
+}
+
+/* عبارة دعوة الضغط المستمر أسفل البطاقة */
+.hold-prompt {
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 88%;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  margin: 0;
+  z-index: 100;
+}
+
+.hold-prompt.visible {
+  opacity: 1;
+  animation: pulse-fade 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-fade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* العداد الحي أثناء الضغط المستمر — X.XX بخط كبير وواضح أسفل البطاقة */
+.hold-timer {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #ffffff;
+  display: none;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  z-index: 111;
+}
+
+.hold-timer.visible {
+  display: block;
+}
+
+/* ==========================================================================
+   نتيجة المحاولة الفردية (تظهر بعد الإفلات)
+   ========================================================================== */
+.round-result {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20; /* لضمان ظهور النتيجة فوق خلفية SVG والفقاعات */
+  pointer-events: none; /* للسماح بالنقر فقط على الزر */
+  direction: ltr;
+}
+
+/* القسم العلوي: النتيجة والعبارة في أعلى اليمين بمحاذاة رقم الدورة */
+.round-result-top {
+  position: absolute;
+  top: -30px; /* ليكون متناسقاً تماماً في أعلى اليمين */
+  right: -20px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+
+.round-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+
+.round-score-value {
+  font-size: 5.8rem; /* حجم كبير مطابق للصورة المرجعية */
+  font-weight: 700;
+  color: #ffffffdd;
+  line-height: 0.9;
+  letter-spacing: -2px;
+  font-family: "suiss", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-score-max {
+  display: none; /* إخفاء الأقصى للحصول على المظهر النظيف المماثل للنموذج */
+}
+
+.round-feedback-phrase {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  max-width: 260px;
+  line-height: 1.25;
+  margin-top: 8px;
+  opacity: 0.9;
+}
+
+/* القسم السفلي: المقارنة (Target والوقت الفعلي) في أسفل اليسار */
+.round-compare {
+  position: absolute;
+  bottom: 0px;
+  left: 0px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.round-compare .compare-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.round-compare .compare-label {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: -2px;
+}
+
+.round-compare .compare-value {
+  font-size: 5.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1;
+  font-family: "suiss", sans-serif;
+}
+
+.round-compare .compare-value.big {
+  font-size: 5.75rem; /* الوقت الفعلي بحجم بارز جداً */
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 0.95;
+}
+
+.round-compare .compare-value small {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-inline-start: 4px;
+}
+
+.next-arrow-btn {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  z-index: 25;
+  pointer-events: auto;
+  overflow: hidden; /* لمنع بروز اللون الأزرق خارج حواف الزر الدائرية */
+  transition:
+    transform 0.2s ease,
+    opacity 0.25s ease,
+    color 0.5s ease;
+}
+
+/* العنصر الوهمي الذي يمثل التعبئة باللون الأزرق */
+.next-arrow-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #007aff; /* اللون الأزرق (يمكنك تغييره لأي درجة أزرق تفضلها) */
+  transform: scaleX(0); /* يبدأ بعرض 0 */
+  transform-origin: left; /* التمدد يبدأ من اليسار إلى اليمين */
+  transition: transform 0.5s ease; /* استغراق نصف ثانية */
+  z-index: 1;
+}
+
+/* رفع الأيقونة فوق الطبقة الزرقاء حتى تظل ظاهرة */
+.next-arrow-btn svg {
+  width: 22px;
+  height: 22px;
+  position: relative;
+  z-index: 2;
+  transition:
+    fill 0.5s ease,
+    stroke 0.5s ease;
+}
+
+/* حالة الـ Hover */
+.next-arrow-btn:hover {
+  opacity: 1;
+  transform: scale(1.04);
+  color: #ffffff; /* تغيير لون السهم/النص إلى الأبيض ليتناسق مع الخلفية الزرقاء */
+}
+
+.next-arrow-btn:hover::before {
+  transform: scaleX(1); /* يتمدد ليغطي الزر بالكامل من اليسار إلى اليمين */
+}
+
+.next-arrow-btn:active {
+  transform: scale(0.95);
+}
+
+.next-arrow-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* إخفاء الفقاعات والأشكال بالكامل عند انتهاء المحاولة وتجمد الحركة/ظهور النتيجة */
+.blob-stage.frozen .blob-svg {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
+}

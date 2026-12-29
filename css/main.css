@@ -1,0 +1,946 @@
+/* ==========================================================================
+   main.css
+   التصميم الأساسي: المتغيرات (فاتح/داكن)، شريط التنقل الزجاجي، البطاقة
+   المركزية وكل ما تحتويه من عناصر تحكم، والتجاوب مع الشاشات الصغيرة.
+   ========================================================================== */
+
+/* ---------------- 1. المتغيرات الأساسية ---------------- */
+:root {
+  --bg-color: #fff;
+  --bg-color2: #fff;
+  --card-bg: #000000;
+  --card-text: #ffffff;
+  --text-muted: #8e8e93;
+  --accent-color: #ffffff;
+  --accent-bg: rgba(255, 255, 255, 0.1);
+  --shadow: 4px 4px 20px 2px rgba(0, 0, 0, 0.5);/* box-shadow: 4px 4px 20px 2px rgba(0, 0, 0, 0.4);*/
+  --surface-strong: rgba(255, 255, 255, 0.12);
+
+  /* شريط التنقل الزجاجي */
+  --nav-bg: rgba(255, 255, 255, 0.65);
+  --logo-brightness: 1;
+  --logo-invert: 0;
+  --nav-text: #111111;
+  --nav-border: rgba(0, 0, 0, 0.07);
+  --nav-shadow: rgba(0, 0, 0, 0.06);
+  --nav-pill-bg: rgba(0, 0, 0, 0.05);
+  --nav-active-bg: #111111;
+  --nav-active-text: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg-color: #000000;
+  --bg-color2: #4b377b;
+  --card-bg: #000000;
+  --card-text: #ffffff;
+  --text-muted: #aaaaaa;
+  --shadow: 4px 4px 100px 2px rgba(255, 255, 255, 0.557);
+  --surface-strong: rgba(255, 255, 255, 0.16);
+
+  --nav-bg: rgba(20, 20, 20, 0.55);
+  --logo-brightness: 0;
+  --logo-invert: 1;
+  --nav-text: #ffffff;
+  --nav-border: rgba(255, 255, 255, 0.08);
+  --nav-shadow: rgba(0, 0, 0, 0.45);
+  --nav-pill-bg: rgba(255, 255, 255, 0.06);
+  --nav-active-bg: #ffffff;
+  --nav-active-text: #111111;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  background: linear-gradient(135deg, var(--bg-color), var(--bg-color2));
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ==========================================================================
+   2. شريط التنقل العلوي
+   بلا خلفية خاصة به — يندمج بصرياً مع خلفية body مباشرة لتقليل الضجيج
+   البصري وزيادة مساحة الشاشة المُدركة.
+   ========================================================================== */
+.sticky-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 32px;
+  background: transparent;
+  z-index: 100;
+  /* شكل الشريط ثابت بصرياً (من اليسار لليمين) بغض النظر عن لغة الواجهة */
+  direction: ltr;
+}
+
+/* .nav-brand {
+  display: flex;
+  align-items: center;
+} */
+
+.brand-logo {
+    width: 50px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 8px;
+    filter: brightness(var(--logo-brightness)) invert(var(--logo-invert));
+}
+
+/* حاوية الألعاب: تأخذ كل المساحة المتاحة بين الشعار وأزرار الإعدادات بدل أن
+   تُحشر في المنتصف، وتسمح بتمرير أفقي بلا شريط تمرير ظاهر عند الفيضان. */
+.nav-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--nav-pill-bg);
+  border: 1px solid var(--nav-border);
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 70%;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Edge القديم */
+}
+
+.nav-links::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge Chromium */
+}
+
+.nav-item {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-item:hover {
+  color: var(--nav-text);
+}
+
+.nav-item.active {
+  color: var(--nav-active-text);
+}
+
+.nav-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.nav-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* الوضع المضغوط: يُفعَّل ديناميكياً عبر JS (syncNavOverflow) فقط حين لا تتسع
+   المساحة الفعلية لعرض الأيقونة + النص لكل الألعاب — وليس عبر نقطة كسر
+   ثابتة، بحيث يعمل بنفس المنطق على أي حجم شاشة وأي عدد ألعاب مستقبلاً. */
+.nav-links.compact .nav-label {
+  display: auto;
+}
+
+.nav-links.compact .nav-item {
+  padding: 10px;
+}
+
+.nav-underline {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--nav-active-bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--nav-border);
+  margin: 0 8px;
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  color: var(--nav-text);
+  cursor: pointer;
+  transition:
+    transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    background 0.3s ease;
+}
+
+.control-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.control-btn:hover {
+  color: rgba(255, 255, 0, 0.317);
+  transform: scale(1.08);
+}
+
+/* ==========================================================================
+   3. حاوية البطاقة المركزية
+   ========================================================================== */
+.card-container {
+  background-color: transparent;
+  width: 100%;
+  height: 700px;
+  max-width: 570px;
+  padding: 50px;
+  margin-top: 30px;
+}
+
+.dark-card {
+  background-color: var(--card-bg);
+  color: var(--card-text);
+  border-radius: 15px;
+  padding: 40px 50px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  min-height: 620px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* هيدر البطاقة */
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  direction: ltr;
+}
+
+#game-title {
+  font-size: 4rem;
+  letter-spacing: -0.5px;
+}
+
+#game-desc {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+/* منطقة اللعب الديناميكية */
+#game-zone {
+  width: 100%;
+  height: 80%;
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 25px 0;
+  position: relative;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.coming-soon {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+/* وضعية اللعب (فردي/جماعي) */
+.mode-selector {
+  display: flex;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 0;
+  border-radius: 8px;
+  margin-bottom: 35px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+}
+
+.mode-btn.active {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* شريط السحب المغناطيسي لمستوى الصعوبة */
+.difficulty-wrapper {
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.difficulty-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 15px;
+  margin-bottom: -34px;
+  z-index: 2;
+  position: relative;
+}
+
+.diff-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: 1px;
+  transition:
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.diff-label:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.diff-label.active {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.slider-container {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  height: 50px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.slider-bg-box {
+  position: absolute;
+  height: 45px;
+  width: 31%;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  left: 4px;
+  transition: left 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: none;
+}
+
+#difficulty-slider {
+  width: 100%;
+  background: none;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+}
+
+#difficulty-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0;
+  height: 20px;
+  background: transparent;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* زر الإطلاق الأساسي */
+.action-btn {
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  box-shadow: 0 10px 24px rgba(0, 122, 255, 0.3);
+}
+
+.action-btn:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   4. طبقة التهيؤ (Ready / Set / GO) وعداد الجولات
+   ========================================================================== */
+.setup-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg);
+  z-index: 5;
+}
+
+.countdown-text {
+  font-size: 3.6rem;
+  font-weight: 800;
+  color: var(--card-text);
+  opacity: 1;
+}
+
+.round-counter {
+  position: absolute;
+  top: 24px;
+  inset-inline-start: 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  z-index: 6;
+  direction: ltr;
+}
+
+/* ==========================================================================
+   5. شاشة النتيجة النهائية
+   تصميم مطابق لبنية الشاشة المرجعية: ترتيب تجميلي + إغلاق أعلى، الدرجة
+   الكلية الكبيرة (من 50)، عبارة ساخرة، فاصل، شبكة الجولات الخمس (الفارق
+   والدرجة لكل جولة)، ثم إدخال الأحرف الأولى وزر المشاركة.
+   ========================================================================== */
+.result-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  text-align: start;
+  z-index: 6;
+  direction: ltr; /* الأرقام والتخطيط يبقيان بنفس الاتجاه بغض النظر عن اللغة */
+}
+
+.result-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.result-rank {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.2px;
+}
+
+.result-rank .rank-value {
+  color: #ffd60a;
+}
+
+.result-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(84, 61, 2, 0.364);
+  border: none;
+  color: var(--card-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.result-close-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.result-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1;
+}
+
+#result-total {
+  font-size: 5.75rem;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  font-family: "suiss", sans-serif;
+}
+
+#result-total-max {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+#result-phrase {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: 500;
+  max-width: 380px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+.result-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 22px 0;
+}
+
+.result-rounds-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.result-round-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.result-round-index {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.result-round-diff {
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--card-text);
+}
+
+.result-round-score {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--card-text);
+}
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 26px;
+}
+
+.result-initials-input {
+  flex: 0 0 32%;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: var(--card-text);
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 14px 8px;
+  outline: none;
+}
+
+.result-initials-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.result-share-btn {
+  flex: 1;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  padding: 6px;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.result-share-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ==========================================================================
+   7. لعبة الألوان
+   كل مراحل اللعبة (العرض/الضبط/النتيجة) تُبنى كطبقات تغطي البطاقة بالكامل
+   (نفس أسلوب setup-overlay/result-screen)، بحيث يبقى عداد الجولات
+   (z-index: 6) ظاهراً دائماً فوقها. z-index أقل من طبقة التهيؤ (5) لأن
+   الطبقتين لا تتزامنان أبداً زمنياً، لكن الترتيب يبقى منطقياً احتياطاً.
+   ========================================================================== */
+.color-phase {
+  position: absolute;
+  inset: -1px; /* يغطي حدّ البطاقة الرفيع (1px) بالكامل فلا تظهر حافة البطاقة السوداء خلف اللون */
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  border-radius: 15px;
+  animation: fade-in 0.3s ease;
+  direction: ltr; /* التخطيط يبقى كما هو في الإنجليزية دائماً؛ فقط النصوص تُترجم */
+}
+
+/* ---------------- مرحلة العرض + العداد التنازلي ---------------- */
+.color-countdown-block {
+  align-self: flex-end;
+  text-align: right;
+  margin: 25px 26px 0 0;
+}
+
+.color-countdown {
+  font-size: 5.4rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.color-countdown .cd-cs {
+  opacity: 0.55;
+}
+
+.color-countdown-label {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 6px;
+}
+
+/* ---------------- مرحلة ضبط اللون (البارات الثلاثة) ---------------- */
+.color-picker-phase {
+  transition: background-color 0.15s ease;
+}
+
+.color-bars-row {
+  position: absolute;
+  top: 60px; /* أسفل رقم الدورة بمسافة كافية حتى لا يتداخل معه */
+  bottom: 25px;
+  left: 25px;
+  display: flex;
+  gap: 12px;
+  width: fit-content;
+}
+
+.color-bar {
+  position: relative;
+  width: 22px;
+  height: 100%;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+  /* بلا أي حد/بوردر — تدرّج اللون وحده هو ما يحدّد شكل البار */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.color-bar-thumb {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 2px rgba(0, 0, 0, 0.15);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+.color-confirm-btn {
+  /* يعيد استخدام next-arrow-btn (زر دائري أبيض أسفل اليمين) كما هي —
+     نفس موقع السهم تماماً في لعبة الوقت (bottom:0; right:0;) بعد إزالة
+     الحشوة (padding) عن .color-phase التي كانت تُبعده عن حافة البطاقة */
+}
+
+/* ---------------- مرحلة نتيجة الجولة (اختيارك مقابل الأصلي) ---------------- */
+.color-round-result {
+  position: absolute;
+  inset: -1px; /* نفس منطق تغطية حد البطاقة أعلاه */
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  direction: ltr; /* التخطيط ثابت بغض النظر عن اللغة */
+  border-radius: 15px;
+  overflow: hidden;
+  animation: fade-in 0.3s ease;
+}
+
+.color-half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px 26px;
+  gap: 2px;
+  text-align: left;
+}
+
+.color-half-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.color-half-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.color-result-top {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  text-align: right;
+  max-width: 72%;
+}
+
+.color-score {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.color-score-value {
+  font-size: 5.4rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.color-feedback-phrase {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 6px;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   8. التجاوب مع الشاشات الصغيرة
+   ========================================================================== */
+@media (max-width: 640px) {
+  body {
+    padding-top: 0;
+    justify-content: flex-start;
+    background-color: #000000;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+
+  .sticky-nav {
+    padding: 10px 10px 10px 30px;
+    background-color: #000000;
+    height: 64px;
+    width: 100%;
+  }
+
+  .logo {
+    font-size: 1.15rem;
+    color: #ffffff;
+  }
+
+  .brand-logo {
+    filter: brightness(0) invert(1);
+  }
+
+  .nav-links {
+    padding: 4px;
+    gap: 0;
+    max-width: none;
+  }
+
+  .nav-item {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  .control-btn {
+    color: var(--accent-color);
+  }
+  #theme-toggle {
+    display: none;
+  }
+
+  /* لا تخفَ التسميات هنا بشكل ثابت — القرار يُتّخذ ديناميكياً عبر
+       .nav-links.compact حسب المساحة الفعلية المتاحة (راجع syncNavOverflow) */
+
+
+  .card-container {
+    height: calc(100dvh - 64px);
+    min-width: 100%;
+    padding: 0;
+    margin-top: 64px;
+  }
+
+  .dark-card {
+    position: fixed;
+    min-height: calc(100dvh - 64px);
+    border-radius: 0;
+    width: 100%;
+    padding: 35px;
+  }
+
+  .title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #game-title {
+    font-size: 2rem;
+  }
+
+  #game-desc {
+    font-size: 0.95rem;
+  }
+
+  .mode-selector {
+    margin-bottom: 50px;
+  }
+
+  .difficulty-wrapper {
+    margin-bottom: 50px;
+  }
+
+  .action-btn {
+    padding: 13px;
+    margin-bottom: 30px;
+  }
+
+  .color-countdown {
+    font-size: 3.6rem;
+  }
+
+  .color-score-value {
+    font-size: 3.6rem;
+  }
+
+  .color-bar {
+    width: 24px;
+  }
+
+  .color-bar-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .color-half-value {
+    font-size: 1.1rem;
+  }
+}
+
+.setup-overlay[hidden] {
+  display: none;
+}
+.result-screen[hidden] {
+  display: none;
+}
+
+.countdown-text {
+  font-size: 3.6rem;
+  font-weight: 800;
+  color: var(--card-text);
+  opacity: 0; /* يبدأ مخفياً حتى تظهر الحركة */
+}
+
+/* الكلاس المتحرك الذي يتم تنشيطه مع كل كلمة */
+.countdown-text.animate-fade {
+  animation: fade-in-out 0.95s ease-in-out forwards;
+}
+
+@keyframes fade-in-out {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}

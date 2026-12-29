@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HadsGame</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Germania+One&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- شريط التنقل العلوي (بلا خلفية — يندمج مع خلفية الصفحة) -->
+    <nav class="sticky-nav">
+      <div class="nav-brand">
+      <img src="assets/hads-logo.svg" alt="Hads" class="brand-logo">
+    </div>
+
+      <div class="nav-links" id="nav-links">
+        <button class="nav-item active" data-game="time_guess" id="nav-time">
+          <span class="nav-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 13V9" />
+              <path d="M9.5 2h5" />
+              <path d="M12 2v3" /></svg
+          ></span>
+          <span class="nav-label">Time</span>
+        </button>
+        <button class="nav-item" data-game="color_guess" id="nav-color">
+          <span class="nav-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 3a9 9 0 1 0 .01 18H13.5a2 2 0 0 0 2-2 2 2 0 0 1 2-2H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z"
+              />
+              <circle
+                cx="7.5"
+                cy="10.5"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              />
+              <circle
+                cx="10.5"
+                cy="7"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              />
+              <circle
+                cx="15"
+                cy="7.3"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              />
+              <circle
+                cx="17"
+                cy="11.3"
+                r="1"
+                fill="currentColor"
+                stroke="none"
+              /></svg
+          ></span>
+          <span class="nav-label">Color</span>
+        </button>
+        <button class="nav-item" data-game="weight_guess" id="nav-weight">
+          <span class="nav-icon"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.2" y="9" width="2.6" height="6" rx="1" />
+              <rect x="19.2" y="9" width="2.6" height="6" rx="1" />
+              <rect x="5.2" y="7.4" width="1.8" height="9.2" rx="0.7" />
+              <rect x="17" y="7.4" width="1.8" height="9.2" rx="0.7" />
+              <path d="M7 12h10" /></svg
+          ></span>
+          <span class="nav-label">Weight</span>
+        </button>
+      </div>
+
+      <div class="nav-controls">
+        <!-- <span class="nav-divider"></span> -->
+        <button
+          id="lang-toggle"
+          class="control-btn"
+          aria-label="Toggle language"
+        ></button>
+        <button
+          id="theme-toggle"
+          class="control-btn"
+          aria-label="Toggle theme"
+        ></button>
+      </div>
+    </nav>
+
+    <!-- البطاقة المركزية الموحدة -->
+    <main class="card-container">
+      <div id="central-card" class="dark-card">
+        <!-- عداد الجولات (يظهر أثناء التهيؤ واللعب) -->
+        <span id="round-counter" class="round-counter" hidden></span>
+
+        <!-- طبقة التهيؤ: استعد / اضبط / انطلق -->
+        <div id="setup-overlay" class="setup-overlay" hidden>
+          <span id="countdown-text" class="countdown-text"></span>
+        </div>
+
+        <!-- الجزء العلوي: العنوان والوصف -->
+        <div class="card-header" id="card-header">
+          <div class="title-row">
+            <h1 id="game-title">تخمين الوقت</h1>
+          </div>
+          <p id="game-desc">
+            اختبر ساعتك البيولوجية وقدرتك على تقدير الثواني بدقة.
+          </p>
+        </div>
+
+        <!-- مساحة اللعب الديناميكية المستهدفة -->
+        <div id="game-zone">
+          <!-- يتم حقن عناصر اللعب (الأنيميشن/الأشرطة العمودية) هنا -->
+        </div>
+
+        <!-- الجزء السفلي: خيارات التحكم واللعب الافتراضية -->
+        <div id="card-options">
+          <!-- وضعية اللعب -->
+          <div class="mode-selector">
+            <button class="mode-btn active" data-mode="single" id="btn-single">
+              لعب فردي
+            </button>
+            <button class="mode-btn" data-mode="multi" id="btn-multi">
+              لعب جماعي
+            </button>
+          </div>
+
+          <!-- شريط سحب مستوى الصعوبة المغناطيسي -->
+          <div class="difficulty-wrapper">
+            <div class="difficulty-labels">
+              <span class="diff-label" data-val="0" id="lbl-easy">سهل</span>
+              <span class="diff-label active" data-val="1" id="lbl-medium"
+                >متوسط</span
+              >
+              <span class="diff-label" data-val="2" id="lbl-hard">صعب</span>
+            </div>
+            <div class="slider-container">
+              <div class="slider-bg-box" id="slider-box"></div>
+              <label class="sr-only" for="difficulty-slider">Difficulty</label>
+              <input
+                type="range"
+                id="difficulty-slider"
+                min="0"
+                max="2"
+                value="1"
+                step="1"
+                aria-label="Difficulty"
+              />
+            </div>
+          </div>
+
+          <!-- زر الإطلاق الأساسي -->
+          <button id="main-action-btn" class="action-btn">
+            ابدأ التحدي الفردي
+          </button>
+        </div>
+
+        <!-- شاشة النتيجة النهائية بعد 5 جولات -->
+        <div id="result-screen" class="result-screen" hidden>
+          <div class="result-topbar">
+            <span id="result-rank" class="result-rank"></span>
+            <button
+              id="result-close-btn"
+              class="result-close-btn"
+              aria-label="Close"
+            ></button>
+          </div>
+
+          <div class="result-score-row">
+            <span id="result-total" class="result-total">0.00</span
+            ><span id="result-total-max" class="result-total-max">/50</span>
+          </div>
+          <p id="result-phrase" class="result-phrase-text"></p>
+
+          <div class="result-divider"></div>
+
+          <div id="result-rounds" class="result-rounds-grid"></div>
+
+          <div class="result-actions">
+            <input
+              type="text"
+              id="result-initials"
+              class="result-initials-input"
+              maxlength="3"
+              autocomplete="off"
+            />
+            <button id="result-share-btn" class="result-share-btn"></button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- استدعاء المنطق البرمجي المترابط -->
+    <script src="js/config.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/games/time.js"></script>
+    <script src="js/games/color.js"></script>
+  </body>
+</html>
